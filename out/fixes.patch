@@ -1,0 +1,13 @@
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -1,5 +1,5 @@
+-requests==2.19.1
+-urllib3==1.24.1
+-PyYAML==5.3
+-Jinja2==2.10
+-Flask==0.12.2
++requests==2.33.0
++urllib3==2.8.0
++PyYAML==5.4
++Jinja2==3.1.6
++Flask==3.1.3
