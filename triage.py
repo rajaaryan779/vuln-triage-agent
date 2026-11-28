@@ -99,12 +99,12 @@ def plan_fixes(findings):
 
 
 def make_patch(req_path, plan):
-    old = open(req_path, encoding="utf8").read().splitlines(keepends=True)
+    old = open(req_path, encoding="utf8", newline="").read().splitlines(keepends=True)  # keep CRLF/LF as-is
     new = []
     for line in old:
         m = re.match(r"^([A-Za-z0-9_.\-]+)==(\S+)", line)
         hit = next((p for p in plan if m and p.lower() == m.group(1).lower()), None)
-        new.append(f"{m.group(1)}=={plan[hit]['to']}\n" if hit else line)
+        new.append(f"{m.group(1)}=={plan[hit]['to']}{line[len(line.rstrip(chr(13) + chr(10))):]}" if hit else line)
     name = os.path.basename(req_path)
     return "".join(difflib.unified_diff(old, new, f"a/{name}", f"b/{name}"))
 
@@ -184,7 +184,7 @@ def main():
     plan = plan_fixes(findings)
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "report.md"), "w", encoding="utf8").write(report(findings, plan))
-    open(os.path.join(a.out, "fixes.patch"), "w", encoding="utf8").write(make_patch(a.requirements, plan))
+    open(os.path.join(a.out, "fixes.patch"), "w", encoding="utf8", newline="").write(make_patch(a.requirements, plan))
     open(os.path.join(a.out, "pr-body.md"), "w", encoding="utf8").write(pr_body(findings, plan))
     print(f"{len(findings)} findings -> {a.out}/report.md, fixes.patch, pr-body.md")
 

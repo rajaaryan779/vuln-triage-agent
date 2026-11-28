@@ -28,7 +28,8 @@ assert plan["u"]["to"] == "2.6.0" and plan["u"]["breaking"] and len(plan["u"]["c
 # patch rewrites only the pinned lines it has a plan for
 with tempfile.TemporaryDirectory() as d:
     p = os.path.join(d, "requirements.txt")
-    open(p, "w").write("u==1.24.1\nother==3.0\n")
-    patch = make_patch(p, plan)
-    assert "+u==2.6.0" in patch and "other" not in patch.replace(" other==3.0", "")
+    for eol in ("\n", "\r\n"):  # patch must keep the file's own line endings or it will not apply
+        open(p, "w", newline="").write(f"u==1.24.1{eol}other==3.0{eol}")
+        patch = make_patch(p, plan)
+        assert f"+u==2.6.0{eol}" in patch and "other" not in patch.replace(f" other==3.0{eol}", "")
 print("ok")
